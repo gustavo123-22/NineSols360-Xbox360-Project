@@ -1,0 +1,23 @@
+name: Import original source archive
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and import project files
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error 'https://private-us-east-1.manuscdn.com/user_upload_by_module/session_file/310519664157735717/DagpEUyLxSSSdLmM.zip?Expires=1829074096&Signature=TdaWNmvTHv6Mcl1jW50KsTU-NSR7lNrZPaOr4TosYeDrByowQ00MZVHBaxg9k08fiXbNSPXAq4AZVby5-SWKEYtxRk8r2B9l4wAjv907K~6oKKqQHwlHu0A6CiPR-vyMe~7kqOHqyl78E0Sd34ibpVCWqyvVZYyUy3ACc3kX781TtvHy5CjHsYx9jNUYjf5xP5yZ0riMetHQw7vusNMN7YtLrNvM0kbBBFO9HoJZLDyK5a8Ba7uYrW7B2usUMos8V89rR4Jk~GxUoNTiMoug2fdvAUokmzU6zvQi0TqbFxhG8VDR-48gUnPOgmMAO2ekPwA1LKicwBkIAzos1vPP7A__&Key-Pair-Id=K10M74EMLURLMC' -o /tmp/project.zip
+          echo 'eeff9f2233eb646a615b2f19247366657ffe806b083750631da4a961126faf47  /tmp/project.zip' | sha256sum -c -
+          unzip -q /tmp/project.zip -d /tmp/project
+          cp -a /tmp/project/NineSols360/. .
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -f -A
+          git diff --cached --quiet || git commit -m 'Import all source files from provided ZIP'
+          git push origin HEAD:main
